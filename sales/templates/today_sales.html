@@ -1,0 +1,131 @@
+<!-- sales/templates/sales/today_sales.html -->
+{% extends 'base.html' %}
+
+{% block title %}Today's Sales - ShoeShop ERP{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Today's Sales</h1>
+            <p class="text-gray-600">{{ today|date:"F d, Y" }}</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'new_sale' %}" 
+               class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+                <i class="fas fa-plus mr-2"></i>New Sale
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="bg-blue-100 p-3 rounded-lg">
+                <i class="fas fa-shopping-cart text-blue-600 text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-gray-500 text-sm">Total Sales</p>
+                <p class="text-2xl font-bold">{{ sales|length }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="bg-green-100 p-3 rounded-lg">
+                <i class="fas fa-money-bill-wave text-green-600 text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-gray-500 text-sm">Total Revenue</p>
+                <p class="text-2xl font-bold">Ksh {{ total_sales|floatformat:2 }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="bg-purple-100 p-3 rounded-lg">
+                <i class="fas fa-shoe-prints text-purple-600 text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-gray-500 text-sm">Items Sold</p>
+                <p class="text-2xl font-bold">{{ total_items }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Table -->
+<div class="bg-white rounded-lg shadow">
+    <div class="p-6 border-b">
+        <h2 class="text-xl font-bold">Sales Transactions</h2>
+    </div>
+    
+    {% if sales %}
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="p-4 text-left">Sale #</th>
+                    <th class="p-4 text-left">Time</th>
+                    <th class="p-4 text-left">Customer</th>
+                    <th class="p-4 text-left">Items</th>
+                    <th class="p-4 text-left">Total</th>
+                    <th class="p-4 text-left">Payment</th>
+                    <th class="p-4 text-left">Cashier</th>
+                    <th class="p-4 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4 font-mono">{{ sale.sale_number }}</td>
+                    <td class="p-4">{{ sale.sale_date|time:"H:i" }}</td>
+                    <td class="p-4">
+                        {% if sale.customer_name %}
+                        {{ sale.customer_name }}
+                        {% else %}
+                        <span class="text-gray-400">Walk-in</span>
+                        {% endif %}
+                    </td>
+                    <td class="p-4">{{ sale.items_count }}</td>
+                    <td class="p-4 font-bold">Ksh {{ sale.total_amount }}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded-full text-xs 
+                            {% if sale.payment_method == 'cash' %}bg-green-100 text-green-800
+                            {% elif sale.payment_method == 'mpesa' %}bg-blue-100 text-blue-800
+                            {% else %}bg-purple-100 text-purple-800{% endif %}">
+                            {{ sale.get_payment_method_display }}
+                        </span>
+                    </td>
+                    <td class="p-4">{{ sale.cashier.username }}</td>
+                    <td class="p-4">
+                        <a href="{% url 'receipt' sale.sale_number %}" 
+                           class="text-blue-600 hover:text-blue-800 mr-3">
+                            <i class="fas fa-receipt mr-1"></i>Receipt
+                        </a>
+                        <a href="{% url 'sale_detail' sale.sale_number %}" 
+                           class="text-green-600 hover:text-green-800">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-12 text-center">
+        <i class="fas fa-chart-line text-gray-400 text-6xl mb-4"></i>
+        <h3 class="text-xl font-bold text-gray-600 mb-2">No Sales Today</h3>
+        <p class="text-gray-500">Start selling to see transactions here</p>
+        <a href="{% url 'new_sale' %}" class="mt-4 inline-block bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+            <i class="fas fa-plus mr-2"></i>Make First Sale
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

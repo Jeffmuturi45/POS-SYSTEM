@@ -1,0 +1,230 @@
+<!-- sales/templates/sales/checkout.html -->
+{% extends 'base.html' %}
+
+{% block title %}Checkout - ShoeShop ERP{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Checkout</h1>
+        <p class="text-gray-600">Complete the sale with payment details</p>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left: Order Summary -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 text-left">Product</th>
+                                <th class="p-3 text-left">Price</th>
+                                <th class="p-3 text-left">Qty</th>
+                                <th class="p-3 text-left">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr class="border-b">
+                                <td class="p-3">
+                                    <div class="font-medium">{{ item.variant.shoe.name }}</div>
+                                    <div class="text-sm text-gray-600">
+                                        {{ item.variant.color.name }} • Size {{ item.variant.size.size }}
+                                    </div>
+                                </td>
+                                <td class="p-3">Ksh {{ item.variant.shoe.selling_price }}</td>
+                                <td class="p-3">{{ item.quantity }}</td>
+                                <td class="p-3 font-bold">Ksh {{ item.subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t">
+                    <div class="flex justify-between text-lg">
+                        <span class="font-bold">Total Amount:</span>
+                        <span class="font-bold">Ksh {{ subtotal }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right: Payment Form -->
+        <div>
+            <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+                <h2 class="text-xl font-bold mb-4">Payment Details</h2>
+                
+                <form method="post" action="{% url 'process_payment' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Customer Info -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Customer Name (Optional)
+                        </label>
+                        <input type="text" name="customer_name" 
+                               class="w-full p-3 border rounded-lg">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Phone Number (Optional)
+                        </label>
+                        <input type="text" name="customer_phone" 
+                               class="w-full p-3 border rounded-lg">
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">
+                            Payment Method *
+                        </label>
+                        <div class="space-y-3">
+                            <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="radio" name="payment_method" value="cash" checked 
+                                       class="mr-3">
+                                <div>
+                                    <div class="font-medium">Cash</div>
+                                    <div class="text-sm text-gray-600">Pay with cash</div>
+                                </div>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="radio" name="payment_method" value="mpesa" 
+                                       class="mr-3">
+                                <div>
+                                    <div class="font-medium">M-Pesa</div>
+                                    <div class="text-sm text-gray-600">Mobile money payment</div>
+                                </div>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="radio" name="payment_method" value="card" 
+                                       class="mr-3">
+                                <div>
+                                    <div class="font-medium">Credit Card</div>
+                                    <div class="text-sm text-gray-600">Card payment</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Cash Payment Fields (shown by default) -->
+                    <div id="cash_fields">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Amount Tendered *
+                            </label>
+                            <input type="number" name="amount_tendered" step="0.01" min="0" 
+                                   class="w-full p-3 border rounded-lg" required>
+                        </div>
+                    </div>
+                    
+                    <!-- M-Pesa Fields (hidden by default) -->
+                    <div id="mpesa_fields" class="hidden">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                M-Pesa Transaction Code *
+                            </label>
+                            <input type="text" name="mpesa_code" 
+                                   class="w-full p-3 border rounded-lg">
+                        </div>
+                    </div>
+                    
+                    <!-- Discount -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Discount (Optional)
+                        </label>
+                        <input type="number" name="discount" step="0.01" min="0" 
+                               max="{{ subtotal }}" value="0"
+                               class="w-full p-3 border rounded-lg">
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Notes (Optional)
+                        </label>
+                        <textarea name="notes" rows="3"
+                                  class="w-full p-3 border rounded-lg"></textarea>
+                    </div>
+                    
+                    <!-- Totals Display -->
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>Ksh {{ subtotal }}</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-lg">
+                            <span>Amount to Pay:</span>
+                            <span>Ksh {{ subtotal }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="space-y-3">
+                        <button type="submit" 
+                                class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold">
+                            <i class="fas fa-check-circle mr-2"></i>Complete Sale
+                        </button>
+                        
+                        <a href="{% url 'new_sale' %}" 
+                           class="block w-full bg-gray-300 text-gray-700 text-center py-3 rounded-lg hover:bg-gray-400">
+                            Back to Cart
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simple JavaScript for payment method toggle -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+    const cashFields = document.getElementById('cash_fields');
+    const mpesaFields = document.getElementById('mpesa_fields');
+    
+    function togglePaymentFields() {
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        
+        if (selectedMethod === 'cash') {
+            cashFields.classList.remove('hidden');
+            mpesaFields.classList.add('hidden');
+            
+            // Make amount tendered required for cash
+            document.querySelector('input[name="amount_tendered"]').required = true;
+            document.querySelector('input[name="mpesa_code"]').required = false;
+        } else if (selectedMethod === 'mpesa') {
+            cashFields.classList.add('hidden');
+            mpesaFields.classList.remove('hidden');
+            
+            // Make mpesa code required
+            document.querySelector('input[name="amount_tendered"]').required = false;
+            document.querySelector('input[name="mpesa_code"]').required = true;
+        } else {
+            cashFields.classList.add('hidden');
+            mpesaFields.classList.add('hidden');
+            
+            // No required fields for card
+            document.querySelector('input[name="amount_tendered"]').required = false;
+            document.querySelector('input[name="mpesa_code"]').required = false;
+        }
+    }
+    
+    // Add event listeners
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', togglePaymentFields);
+    });
+    
+    // Initial toggle
+    togglePaymentFields();
+});
+</script>
+{% endblock %}

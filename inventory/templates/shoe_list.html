@@ -1,0 +1,133 @@
+<!-- inventory/templates/inventory/shoe_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Shoes - ShoeShop ERP{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Shoe Catalog</h1>
+    <a href="{% url 'shoe_create' %}" 
+       class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+        <i class="fas fa-plus mr-2"></i>Add New Shoe
+    </a>
+</div>
+
+<!-- Search and Filters -->
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Search -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+            <input type="text" name="search" value="{{ search_query }}" 
+                   placeholder="Name, brand, category..."
+                   class="w-full p-2 border rounded-lg">
+        </div>
+        
+        <!-- Brand Filter -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Brand</label>
+            <select name="brand" class="w-full p-2 border rounded-lg">
+                <option value="">All Brands</option>
+                {% for brand in brands %}
+                <option value="{{ brand.id }}" {% if selected_brand == brand.id|stringformat:"i" %}selected{% endif %}>
+                    {{ brand.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Category Filter -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+            <select name="category" class="w-full p-2 border rounded-lg">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"i" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="flex items-end">
+            <button type="submit" 
+                    class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{% url 'shoe_list' %}" 
+               class="ml-2 bg-gray-300 text-gray-700 p-2 rounded-lg hover:bg-gray-400">
+                Clear
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Shoe List -->
+{% if shoes %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for shoe in shoes %}
+    <div class="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
+        {% if shoe.image %}
+        <img src="{{ shoe.image.url }}" alt="{{ shoe.name }}" 
+             class="w-full h-48 object-cover rounded-t-lg">
+        {% else %}
+        <div class="w-full h-48 bg-gray-200 rounded-t-lg flex items-center justify-center">
+            <i class="fas fa-shoe-prints text-gray-400 text-4xl"></i>
+        </div>
+        {% endif %}
+        
+        <div class="p-6">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-xl font-bold text-gray-800">{{ shoe.name }}</h3>
+                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-3 py-1 rounded">
+                    {{ shoe.brand.name }}
+                </span>
+            </div>
+            
+            <p class="text-gray-600 mb-4">{{ shoe.description|truncatechars:100 }}</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <p class="text-sm text-gray-500">Buying Price</p>
+                    <p class="font-semibold">Ksh {{ shoe.buying_price }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Selling Price</p>
+                    <p class="font-semibold">Ksh {{ shoe.selling_price }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Category</p>
+                    <p class="font-semibold">{{ shoe.category.name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Margin</p>
+                    <p class="font-semibold text-green-600">{{ shoe.profit_margin|floatformat:1 }}%</p>
+                </div>
+            </div>
+            
+            <div class="flex justify-between">
+                <a href="{% url 'shoe_detail' pk=shoe.pk %}" 
+                   class="text-blue-600 hover:text-blue-800">
+                    <i class="fas fa-eye mr-1"></i>View Details
+                </a>
+                <span class="text-sm text-gray-500">
+                    {{ shoe.variants.count }} variant{{ shoe.variants.count|pluralize }}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow p-12 text-center">
+    <i class="fas fa-shoe-prints text-gray-400 text-6xl mb-4"></i>
+    <h3 class="text-xl font-bold text-gray-600 mb-2">No Shoes Found</h3>
+    <p class="text-gray-500 mb-6">Add your first shoe to start managing inventory</p>
+    <a href="{% url 'shoe_create' %}" 
+       class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+        <i class="fas fa-plus mr-2"></i>Add First Shoe
+    </a>
+</div>
+{% endif %}
+{% endblock %}

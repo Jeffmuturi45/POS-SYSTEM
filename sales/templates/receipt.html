@@ -1,0 +1,311 @@
+<!-- sales/templates/sales/receipt.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt - {{ sale.sale_number }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            @page {
+                size: 80mm auto;
+                margin: 0;
+            }
+            body {
+                width: 80mm !important;
+                margin: 0 !important;
+                padding: 5mm !important;
+                font-size: 12px !important;
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .receipt-container {
+                width: 70mm !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-section {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* Custom receipt styling */
+        .receipt-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .receipt-footer {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .total-box {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .item-row:nth-child(even) {
+            background-color: #f7fafc;
+        }
+        
+        .payment-badge {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+    <!-- Print Controls -->
+    <div class="max-w-2xl mx-auto mb-6 no-print">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Sales Receipt</h1>
+                    <div class="flex items-center space-x-4 mt-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                            {{ sale.sale_number }}
+                        </span>
+                        <span class="text-gray-600">
+                            {{ sale.sale_date|date:"F d, Y • H:i" }}
+                        </span>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="window.print()" 
+                            class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 shadow-lg transition-all">
+                        <i class="fas fa-print mr-2"></i>Print Receipt
+                    </button>
+                    <a href="{% url 'new_sale' %}" 
+                       class="bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-lg hover:from-green-700 hover:to-green-800 shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>New Sale
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Receipt Content -->
+    <div class="receipt-container bg-white rounded-2xl shadow-2xl max-w-md mx-auto p-8 print-section">
+        <!-- Shop Header -->
+        <div class="receipt-header text-white rounded-2xl p-6 text-center mb-6">
+            <div class="flex justify-center mb-4">
+                <i class="fas fa-shoe-prints text-4xl text-white opacity-80"></i>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">SHOE SHOP ERP</h1>
+            <p class="text-white opacity-90 mb-1">Quality Footwear Store</p>
+            <p class="text-white opacity-80 text-sm">Nairobi, Kenya</p>
+            <p class="text-white opacity-80 text-sm">Phone: 0712 345 678</p>
+            <p class="text-white opacity-80 text-sm">Email: info@shoeshop.com</p>
+        </div>
+        
+        <!-- Receipt Info -->
+        <div class="mb-6">
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="bg-blue-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500 mb-1">Receipt No</p>
+                    <p class="font-bold text-gray-800">{{ sale.sale_number }}</p>
+                </div>
+                <div class="bg-purple-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500 mb-1">Date & Time</p>
+                    <p class="font-bold text-gray-800">{{ sale.sale_date|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-green-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500 mb-1">Cashier</p>
+                    <p class="font-bold text-gray-800">{{ sale.cashier.username }}</p>
+                </div>
+                <div class="bg-yellow-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500 mb-1">Payment Method</p>
+                    <p class="font-bold text-gray-800">
+                        <span class="payment-badge text-white px-2 py-1 rounded text-xs">
+                            {{ sale.get_payment_method_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Customer Info (if available) -->
+        {% if sale.customer_name or sale.customer_phone %}
+        <div class="mb-6 p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-100">
+            <h3 class="font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fas fa-user text-pink-500 mr-2"></i>
+                Customer Information
+            </h3>
+            {% if sale.customer_name %}
+            <p class="text-gray-700"><span class="text-gray-500">Name:</span> {{ sale.customer_name }}</p>
+            {% endif %}
+            {% if sale.customer_phone %}
+            <p class="text-gray-700"><span class="text-gray-500">Phone:</span> {{ sale.customer_phone }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Items Table -->
+        <div class="mb-6">
+            <h3 class="font-bold text-gray-800 mb-3 flex items-center">
+                <i class="fas fa-shopping-bag text-blue-500 mr-2"></i>
+                Items Purchased
+            </h3>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="pb-2 text-left text-gray-600">Item</th>
+                            <th class="pb-2 text-center text-gray-600">Qty</th>
+                            <th class="pb-2 text-right text-gray-600">Price</th>
+                            <th class="pb-2 text-right text-gray-600">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr class="item-row border-b border-gray-100">
+                            <td class="py-3">
+                                <div class="font-medium text-gray-800">{{ item.variant.shoe.name }}</div>
+                                <div class="text-xs text-gray-600 flex items-center">
+                                    <div class="w-3 h-3 rounded-full mr-1 border" 
+                                         style="background-color: {{ item.variant.color.hex_code }}"></div>
+                                    {{ item.variant.color.name }} • Size {{ item.variant.size.size }}
+                                </div>
+                            </td>
+                            <td class="py-3 text-center font-medium">{{ item.quantity }}</td>
+                            <td class="py-3 text-right">Ksh {{ item.price_at_sale|floatformat:0 }}</td>
+                            <td class="py-3 text-right font-bold">Ksh {{ item.subtotal|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Totals -->
+        <div class="total-box text-white rounded-xl p-5 mb-6">
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span>Subtotal:</span>
+                    <span class="font-bold">Ksh {{ sale.total_amount|add:sale.discount|floatformat:0 }}</span>
+                </div>
+                
+                {% if sale.discount > 0 %}
+                <div class="flex justify-between">
+                    <span>Discount:</span>
+                    <span class="font-bold">- Ksh {{ sale.discount|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="flex justify-between text-lg font-bold pt-2 border-t border-white/30">
+                    <span>TOTAL AMOUNT:</span>
+                    <span>Ksh {{ sale.total_amount|floatformat:0 }}</span>
+                </div>
+                
+                <!-- Payment Details -->
+                <div class="pt-3 mt-3 border-t border-white/30">
+                    {% if sale.payment_method == 'cash' %}
+                    <div class="flex justify-between">
+                        <span>Cash Received:</span>
+                        <span>Ksh {{ sale.amount_tendered|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Change:</span>
+                        <span class="font-bold">Ksh {{ sale.change|floatformat:0 }}</span>
+                    </div>
+                    {% elif sale.payment_method == 'mpesa' and sale.mpesa_code %}
+                    <div class="flex justify-between">
+                        <span>M-Pesa Code:</span>
+                        <span class="font-mono">{{ sale.mpesa_code }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="receipt-footer text-white rounded-xl p-5 text-center">
+            <div class="mb-3">
+                <i class="fas fa-heart text-white/70 mb-2"></i>
+                <p class="font-bold text-lg mb-1">Thank You!</p>
+                <p class="text-white/90 mb-3">We appreciate your business</p>
+            </div>
+            
+            <div class="border-t border-white/30 pt-3">
+                <p class="text-xs text-white/80">
+                    Items can be exchanged within 7 days with receipt
+                </p>
+                <p class="text-xs text-white/80 mt-1">
+                    No refunds on sale items
+                </p>
+                <p class="text-xs text-white/60 mt-3">
+                    {{ sale.sale_date|date:"d/m/Y H:i:s" }} • ShoeShop ERP System
+                </p>
+            </div>
+            
+            <!-- Barcode/QR Code Area (optional) -->
+            <div class="mt-4 pt-4 border-t border-white/30 flex justify-center">
+                <div class="bg-white/20 p-2 rounded">
+                    <div class="h-12 w-full bg-white/30 rounded flex items-center justify-center">
+                        <span class="text-white/60 text-xs">Transaction Verified</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="max-w-md mx-auto mt-8 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button onclick="window.print()" 
+                    class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-xl hover:from-blue-600 hover:to-blue-700 shadow-lg transition-all">
+                <i class="fas fa-print mr-2"></i>Print Another Copy
+            </button>
+            
+            <a href="{% url 'new_sale' %}" 
+               class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-xl hover:from-green-600 hover:to-green-700 shadow-lg text-center">
+                <i class="fas fa-plus mr-2"></i>New Sale
+            </a>
+            
+            <a href="{% url 'today_sales' %}" 
+               class="bg-gradient-to-r from-gray-600 to-gray-700 text-white p-4 rounded-xl hover:from-gray-700 hover:to-gray-800 shadow-lg text-center">
+                <i class="fas fa-history mr-2"></i>Sales History
+            </a>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="mt-6 bg-white rounded-xl shadow-lg p-4">
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div>
+                    <p class="text-sm text-gray-500">Items</p>
+                    <p class="text-xl font-bold text-blue-600">{{ items.count }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Total</p>
+                    <p class="text-xl font-bold text-green-600">Ksh {{ sale.total_amount|floatformat:0 }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Payment</p>
+                    <p class="text-xl font-bold text-purple-600">{{ sale.get_payment_method_display }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Auto-print script (optional) -->
+    <script>
+        // Uncomment to auto-print on page load
+        // window.onload = function() {
+        //     setTimeout(function() {
+        //         window.print();
+        //     }, 500);
+        // };
+        
+        // Add print success message
+        window.onafterprint = function() {
+            alert("Receipt printed successfully!");
+        };
+    </script>
+</body>
+</html>
